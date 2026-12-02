@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "arc-radiance",
+  "version": "${version}",
+  "name": "Arc Radiance",
+  "description": "Режим «Radiance» для видеокарт Intel Arc A750/A770: авто-детект GPU, оптимизированный пресет графики и оверлей.",
+  "authors": ["ArcRadiance"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ru.arc.radiance.ArcRadianceClient"]
+  },
+  "mixins": ["arc-radiance.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "fabric-api": "*",
+    "java": ">=21"
+  }
+}
