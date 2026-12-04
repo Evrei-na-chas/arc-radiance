@@ -19,19 +19,14 @@ public class ArcRadianceClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        GpuDetector.detect();
-        if (GpuDetector.isIntelArc()) {
-            LOGGER.info("[Arc Radiance] Обнаружена видеокарта Intel Arc: {}", GpuDetector.getGpuName());
-        } else {
-            LOGGER.info("[Arc Radiance] Intel Arc не обнаружена, GPU: {}", GpuDetector.getGpuName());
-        }
-
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arc-radiance.toggle",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_R,
                 "category.arc-radiance"
         ));
+
+        ClientTickEvents.START_CLIENT_TICK.register(client -> GpuDetector.detectOnce());
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.wasPressed()) {
