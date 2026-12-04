@@ -1,7 +1,7 @@
 package ru.arc.radiance.graphics;
 
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.system.PointerBuffer;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VkInstance;
 import org.lwjgl.vulkan.VkInstanceCreateInfo;
