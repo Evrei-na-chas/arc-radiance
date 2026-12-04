@@ -1,24 +1,55 @@
 package ru.arc.radiance.graphics;
 
-import org.lwjgl.system.MemoryStack;
 import org.lwjgl.PointerBuffer;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VkInstance;
 import org.lwjgl.vulkan.VkInstanceCreateInfo;
 import org.lwjgl.vulkan.VkPhysicalDevice;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
+import ru.arc.radiance.ArcRadianceClient;
 
 import java.nio.IntBuffer;
 
 /**
- * Детектит видеокарту через Vulkan (LWJGL уже идёт с Minecraft).
- * Intel = vendorID 0x8086, серия Arc определяется по имени устройства.
+ * Детект видеокарты.
+ * Основной путь — GL_RENDERER из текущего OpenGL-контекста (то же GPU,
+ * что рендерит игру). Резервный — перебор устройств через Vulkan.
+ * Intel Arc: имя содержит "Intel" и "Arc".
  */
 public final class GpuDetector {
     private static String gpuName = "Unknown";
     private static boolean intelArc = false;
+    private static boolean detected = false;
 
-    public static void detect() {
+    /** Вызывать с клиентского тика — контекст GL гарантированно готов. */
+    public static void detectOnce() {
+        if (detected) return;
+        detected = true;
+
+        detectOpenGl();
+        if ("Unknown".equals(gpuName)) {
+            detectVulkan();
+        }
+
+        ArcRadianceClient.LOGGER.info("[Arc Radiance] GPU: {}, Intel Arc: {}", gpuName, intelArc);
+    }
+
+    private static void detectOpenGl() {
+        try {
+            String renderer = GL11.glGetString(GL11.GL_RENDERER);
+            if (renderer != null && !renderer.isBlank()) {
+                gpuName = renderer.trim();
+                String r = gpuName.toLowerCase();
+                intelArc = r.contains("intel") && r.contains("arc");
+            }
+        } catch (Throwable t) {
+            ArcRadianceClient.LOGGER.warn("[Arc Radiance] OpenGL-детект не сработал: {}", t.toString());
+        }
+    }
+
+    private static void detectVulkan() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkInstanceCreateInfo ci = VkInstanceCreateInfo.calloc(stack);
             ci.sType(VK10.VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO);
@@ -43,7 +74,7 @@ public final class GpuDetector {
                     VK10.vkGetPhysicalDeviceProperties(dev, props);
 
                     String name = props.deviceNameString();
-                    if (i == 0 || gpuName.equals("Unknown")) {
+                    if (i == 0 || "Unknown".equals(gpuName)) {
                         gpuName = name;
                     }
                     if (props.vendorID() == 0x8086 && name.contains("Arc")) {
@@ -55,7 +86,7 @@ public final class GpuDetector {
                 VK10.vkDestroyInstance(instance, null);
             }
         } catch (Throwable t) {
-            // Vulkan недоступен — остаёмся на "Unknown"
+            ArcRadianceClient.LOGGER.warn("[Arc Radiance] Vulkan-детект не сработал: {}", t.toString());
         }
     }
 
