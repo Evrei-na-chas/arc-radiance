@@ -1,6 +1,7 @@
 package ru.arc.radiance.graphics;
 
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.PointerBuffer;
 import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VkInstance;
 import org.lwjgl.vulkan.VkInstanceCreateInfo;
@@ -8,7 +9,6 @@ import org.lwjgl.vulkan.VkPhysicalDevice;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 
 import java.nio.IntBuffer;
-import java.nio.LongBuffer;
 
 /**
  * Детектит видеокарту через Vulkan (LWJGL уже идёт с Minecraft).
@@ -23,7 +23,7 @@ public final class GpuDetector {
             VkInstanceCreateInfo ci = VkInstanceCreateInfo.calloc(stack);
             ci.sType(VK10.VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO);
 
-            LongBuffer pInstance = stack.mallocLong(1);
+            PointerBuffer pInstance = stack.mallocPointer(1);
             if (VK10.vkCreateInstance(ci, null, pInstance) != VK10.VK_SUCCESS) {
                 return;
             }
@@ -34,7 +34,7 @@ public final class GpuDetector {
                 VK10.vkEnumeratePhysicalDevices(instance, count, null);
                 if (count.get(0) == 0) return;
 
-                LongBuffer devices = stack.mallocLong(count.get(0));
+                PointerBuffer devices = stack.mallocPointer(count.get(0));
                 VK10.vkEnumeratePhysicalDevices(instance, count, devices);
 
                 for (int i = 0; i < count.get(0); i++) {
