@@ -16,7 +16,7 @@ jobs:
           java-version: 21
 
       - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.10
+        run: gradle wrapper --gradle-version 8.12
 
       - uses: gradle/actions/setup-gradle@v4
 
